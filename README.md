@@ -12,7 +12,7 @@ The study profiled 92 cell-culture supernatants (PBMC, CD34+ haematopoietic prog
 |---|---|
 | `Main_KMP_Manuscript_120426.R` | Top-level script. Runs the full analysis in order and writes every figure and table. |
 | `Functions_120426.R` | Function library sourced by the main script (data loading, QC filters, limma models, PERMANOVA, meta-analysis, GSEA, sensitivity analyses, plotting). |
-| `data/` | Nomic nELISA result files (see [Input data](#input-data)). <!-- TODO: confirm folder name once raw data are added --> |
+| `raw_data/` | Nomic nELISA result files (see [Input data](#input-data)). <!-- TODO: confirm folder name once raw data are added --> |
 
 ## Requirements
 
