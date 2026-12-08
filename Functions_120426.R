@@ -1414,7 +1414,7 @@ run_permanova_from_long <- function(
     distance_method = "euclidean",
     permutations = 9999,
     sample_id_var = "sname",
-    block_var = NULL
+    block_var = NULL,seed = 42
 ) {
   
   inputs <- build_matrix_from_df(
@@ -1502,31 +1502,39 @@ run_permanova_from_long <- function(
   form_margin_str <- paste("dist_mat ~", form_margin, cov_string)
   
   message(glue::glue("Running full PERMANOVA formula: {form_str}"))
+  strata_vec <- if (has_block) meta[[block_var]] else NULL
   
   # -----------------------
   # PERMANOVA
   # -----------------------
-  permanova_res <- vegan::adonis2(as.formula(form_str),data = meta,
-    permutations = permutations,strata = if (has_block) meta[[block_var]] else NULL)
+  set.seed(seed)
+  permanova_res <- vegan::adonis2(
+    as.formula(form_str),
+    data = meta,
+    permutations = permutations,
+    strata = strata_vec
+  )
   
-  adonis = (vegan::adonis2(
+  set.seed(seed)
+  adonis <- vegan::adonis2(
     as.formula(form_margin_str),
     data = meta,
     permutations = permutations,
     by = "margin",
-    strata = if (has_block) meta[[block_var]] else NULL
-  ))
+    strata = strata_vec
+  )
   print(adonis)
   
   # -----------------------
   # Dispersion diagnostic
   # -----------------------
   disp_var <- if (has_location) "location" else "compound"
-  dispersion_res  <- vegan::betadisper(dist_mat, meta[[disp_var]])
-  dispersion_test <- vegan::permutest(dispersion_res)
+  dispersion_res <- vegan::betadisper(dist_mat, meta[[disp_var]])
   
-  list(permanova = permanova_res,dispersion_test = dispersion_test,
-    adonis = adonis)
+  set.seed(seed)
+  dispersion_test <- vegan::permutest(dispersion_res, permutations = permutations)
+  
+  list(permanova = permanova_res, dispersion_test = dispersion_test, adonis = adonis)
 }
 run_permanova_by_mission <- function(dist_mat, meta, permutations = 9999) {
   missions <- unique(meta$Mission)
@@ -2311,7 +2319,7 @@ plot_gsea_dotplot <- function(gsea_result, padj_cutoff = 0.25, top_n = 20,save_s
     ggplot2::labs(
       x = "Normalized Enrichment Score (NES)",
       y = NULL,
-      size = "-log10(padj)",
+      size = "-log10(FDR)",
       color = "NES"
     )
   print(plt)
@@ -2689,7 +2697,7 @@ plot_volcano_multi <- function(volcano_list,b_target,p_target,
       linetype = "dashed",
       linewidth = 0.7
     ) +
-    labs(x = "Log2 Fold Change",y = "-log10(p-value)") +
+    labs(x = "Log2 Fold Change",y = "-log10(FDR)") +
     theme_minimal() +
     theme(
       text = element_text(size = 16),
@@ -3400,7 +3408,7 @@ plot_limma_padj <- function(stats_df,
     ggplot2::theme_bw() +
     ggplot2::labs(
       x = 'Log2FC',
-      y = paste0("-log10(q)")) +
+      y = paste0("-log10(FDR)")) +
     ggplot2::theme(
       text = ggplot2::element_text(size = 14),
       axis.text.x = ggplot2::element_text(size = 12),

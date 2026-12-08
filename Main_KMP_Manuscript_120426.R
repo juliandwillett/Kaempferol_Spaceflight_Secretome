@@ -1,4 +1,4 @@
-source("Functions_082826.R")
+source("Functions_120426.R")
 library(tidyverse)
 library(readxl)
 library(vroom)
@@ -21,6 +21,9 @@ non_imputed_master_table = make_master_table("non_imputed") # mask data beyond L
 imputed_master_table = make_master_table("imputed")
 comp = c("Ctrl","KMP")
 min_defined = 1.0
+
+vroom_write(non_imputed_master_table %>% filter(compound %in% comp),"raw_data_non_imputed.tsv")
+vroom_write(imputed_master_table %>% filter(compound %in% comp),"raw_data_imputed.tsv")
 
 # Plot % defined old function: plot_proportion_within_lod(pbmc_focus_nonimpute,pbmc_exclude)
 
@@ -361,7 +364,7 @@ hek_location_hits = hek_hits_location$analyte
 
 # Plot results. No significant hits
 plot_volcano(hek_univariate_location_stats,b_target="coef",p_target = "p_adj_bh",
-             save_suffix = "SF3B")
+             save_suffix = "SF4B")
 
 # Save table
 vroom_write(hek_univariate_location_stats,"Tables/ST9.tsv")
@@ -649,8 +652,8 @@ forest_out <- plot_analyte_forest(
   meta_results = meta_treatment_without_hits,
   target_analyte = 'TFRC',
   target_term = "Global_KMP_Effect",
-  save_suffix = "Figure5A_1")
-volc = plot_abs_volcano_hits(pbmc_focus_nonimpute,'TFRC',save_suffix=("Figure5A_2"))
+  save_suffix = "Figure5A")
+volc = plot_abs_volcano_hits(pbmc_focus_nonimpute,'TFRC',save_suffix=("Figure5B"))
 
 # Plot the meta analysis hit for space hit
 forest_out <- plot_analyte_forest(
@@ -658,8 +661,8 @@ forest_out <- plot_analyte_forest(
   meta_results = meta_interaction_with_hits,
   target_analyte = 'CTBS',
   target_term = "KMP_Countermeasure_Interaction",
-  save_suffix = "Figure5B_1")
-volc = plot_abs_volcano_hits(pbmc_focus_nonimpute,'CTBS',save_suffix = "Figure5B_2")
+  save_suffix = "Figure5C")
+volc = plot_abs_volcano_hits(pbmc_focus_nonimpute,'CTBS',save_suffix = "Figure5D")
 
 ## GSEA
 # PBMCs, signals for interaction wo hits only
@@ -843,58 +846,6 @@ vroom_write(tfrc_sens,'Tables/ST25.tsv')
 vroom_write(ctbs_sens,'Tables/ST26.tsv')
 
 ###################
-###### KMP x location concordance (flight vs ground scatter)
-###################
-
-# Per cell type: four simple contrasts from the same model as the pureadditive
-# limma fit; r with a label-permutation p and OLS/Deming slopes per panel; and
-# a sample-level bootstrap test of left vs right panel (Deming slope difference).
-concordance_inputs <- list(
-  PBMC = list(df = pbmc_focus_impute_long, block_var = "Crew_ID"),
-  CD34 = list(df = cd34_focus_impute_long, block_var = "sample_name"),
-  HEP  = list(df = hep_focus_impute_long,  block_var = "sample_name")
-)
-kmp_concordance <- purrr::imap(concordance_inputs, function(inp, cell) {
-  run_kmp_location_concordance(
-    df = inp$df,
-    block_var = inp$block_var,
-    cell_label = cell,
-    n_perm = 999,
-    n_boot = 2000,
-    n_boot_samples = 1000,
-    seed = 1
-  )
-})
-
-# Meta row: fixed-effect pooling as in calculate_multivariate_meta_analysis(),
-# no I2 filter (I2 > 25 analytes shaded), PBMC weight share reported
-kmp_concordance_meta <- run_kmp_meta_concordance(
-  kmp_concordance,
-  n_perm = 999,
-  n_boot = 2000,
-  n_boot_samples = 1000,
-  seed = 1,
-  share_cell = "PBMC",
-  i2_cut = 25
-)
-kmp_concordance_all <- c(kmp_concordance, list(Meta = kmp_concordance_meta))
-
-# Figure
-kmp_concordance_plot <- plot_kmp_location_concordance(
-  kmp_concordance_all,
-  save_suffix = "Supplemental_Figure_KMP_concordance"
-)
-
-# Tables: panel statistics, left-vs-right comparison, pooled per-analyte effects
-# (check numbering against the supplement before submission)
-kmp_concordance_tables <- list(
-  panel_stats = kmp_concordance_all %>% purrr::map("stats") %>% dplyr::bind_rows(),
-  panel_comparison = kmp_concordance_all %>% purrr::map("comparison") %>% dplyr::bind_rows(),
-  meta_effects = kmp_concordance_meta$effects
-)
-writexl::write_xlsx(kmp_concordance_tables, path = "Tables/ST27.xlsx")
-
-###################
 ###### Organize hits for annotation
 ###################
 
@@ -977,7 +928,7 @@ annotated_table = vroom("single_analyte_to_annotate_fully_annoted.csv",skip=0) %
                                          I4_Multi_RNA_Q <= 0.05,TRUE,
                                        ifelse(I4_Multi_RNA_Q <= 0.05,FALSE,NA))) %>%
   clean_cell_location()
-plot_fc_concordance(annotated_table, label_col = "Analyte",save_suffix = "SF10")
+#plot_fc_concordance(annotated_table, label_col = "Analyte",save_suffix = "SF10") # not reported
 write_excel_csv(annotated_table,'Tables/ST3.csv')
 
 #########
@@ -988,3 +939,34 @@ cd34_uni_location = plot_location_distribution(annotated_table %>% filter(Analyt
   output_file = "Figs/Supplemental_Figure3B.png")
 meta_uni_location = plot_location_distribution(annotated_table %>% filter(Analyte %in% (meta_uni_location_hits_5)$analyte),
   output_file = "Figs/Supplemental_Figure3C.png")
+
+#########
+# Follow up review of other proteins in pathways
+ox_panel <- c(
+  "GPX4", "HMOX1", "HMOX2", "TFRC", "HP", "TXN", "QSOX1", "APEX1",
+  "CASP3", "Cytochrome C", "DIABLO", "PARP1", "ANXA4", "MKI67",
+  "FTL", "FTH1", "HAMP", "HPX", "LCN2", "CP", "NQO1", "SOD1", "SOD2", "SOD3",
+  "CAT", "PRDX1", "PRDX2", "PRDX3", "PRDX4", "PRDX5", "PRDX6",
+  "GPX1", "GPX3", "GSTP1", "SQSTM1", "PARK7", "MPO"
+)
+ox_regex <- regex("ferritin|transferrin|hepcidin|hemopexin|peroxiredoxin|superoxide|catalase",
+                  ignore_case = TRUE)
+
+# Per cell type: flight, KMP and KMP x flight terms from the all-analyte models
+per_cell_ox <- multivariate_stats_list_without_hits %>%
+  imap_dfr(~ mutate(.x, cell_type = .y)) %>%
+  filter(analyte %in% ox_panel | str_detect(analyte, ox_regex)) %>%
+  select(cell_type, analyte,
+         matches("^(beta|p_adj_bh)_(Location_Effect_AllSamples|Global_KMP_Effect|KMP_Countermeasure_Interaction)$")) %>%
+  arrange(analyte, cell_type)
+
+# Meta-analysis: only analytes present in all three cell types; padj is NA where I2 > 25
+meta_ox <- list(
+  Flight      = meta_location_without_hits,
+  KMP         = meta_treatment_without_hits,
+  Interaction = meta_interaction_without_hits
+) %>%
+  imap_dfr(~ mutate(.x, term = .y)) %>%
+  filter(analyte %in% ox_panel | str_detect(analyte, ox_regex)) %>%
+  select(term, analyte, n_cell_types, meta_beta, meta_p_adj_bh, I2) %>%
+  arrange(analyte, term)
