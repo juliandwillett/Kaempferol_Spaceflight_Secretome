@@ -2,7 +2,9 @@
 
 Analysis code for:
 
-> Willett JDS\*, Kim J\*, *et al.*, Mason CE. Kaempferol modulates cell-type-specific extracellular protein responses to spaceflight, including reduced extracellular CTBS. *Manuscript submitted.* (\*equal contribution)
+> Willett JDS\*, Kim J\*, *et al.*, Mason CE. Kaempferol modulates cell-type-specific extracellular protein responses to spaceflight, including reduced extracellular CTBS. *bioRxiv* (2026). https://doi.org/10.64898/2026.12.11.772062 (\*equal contribution)
+
+Preprint: https://www.biorxiv.org/content/10.64898/2026.12.11.772062v1
 
 The study profiled 92 cell-culture supernatants (PBMC, CD34+ haematopoietic progenitors, human erythroid progenitors (HEP), K562 and HEK293) cultured in flight or on the ground during a short-duration (~3.5 day) space mission, with or without kaempferol (KMP). Extracellular proteins were measured with the Nomic Bio nELISA Omni 1000 panel (986 analytes passing vendor QC). This repository contains the R code that turns the Nomic result files into the statistics, figures and supplementary tables reported in the paper.
 
@@ -12,7 +14,8 @@ The study profiled 92 cell-culture supernatants (PBMC, CD34+ haematopoietic prog
 |---|---|
 | `Main_KMP_Manuscript_120426.R` | Top-level script. Runs the full analysis in order and writes every figure and table. |
 | `Functions_120426.R` | Function library sourced by the main script (data loading, QC filters, limma models, PERMANOVA, meta-analysis, GSEA, sensitivity analyses, plotting). |
-| `raw_data/` | Nomic nELISA result files (see [Input data](#input-data)). <!-- TODO: confirm folder name once raw data are added --> |
+| `raw_data/` | Nomic nELISA result files (see [Input data](#input-data)). |
+| `LICENSE` | Apache License 2.0. |
 
 ## Requirements
 
@@ -22,9 +25,9 @@ CRAN packages:
 
 ```r
 install.packages(c(
-  "tidyverse", "readxl", "vroom", "glue", "jsonlite", "writexl",
-  "missMDA", "vegan", "marginaleffects", "patchwork",
-  "ggrepel", "ggthemes", "scales"
+"tidyverse", "readxl", "vroom", "glue", "jsonlite", "writexl",
+"missMDA", "vegan", "marginaleffects", "patchwork",
+"ggrepel", "ggthemes", "scales"
 ))
 ```
 
@@ -101,11 +104,15 @@ Supplementary Tables 1 and 2 are compiled from counts the script prints to the c
 
 ## Citation
 
-If you use this code, please cite the paper above, which will be live on bioRxiv shortly. <!-- TODO: add journal, year and DOI on publication -->
+If you use this code, please cite the preprint:
+
+> Willett JDS\*, Kim J\*, *et al.*, Mason CE. Kaempferol modulates cell-type-specific extracellular protein responses to spaceflight, including reduced extracellular CTBS. *bioRxiv* (2026). https://doi.org/10.64898/2026.12.11.772062
+
+The manuscript is under peer review. This section will be updated with the journal citation on publication.
 
 ## Licence
 
-<!-- TODO: e.g. MIT for code; state any access restrictions on the raw data -->
+The code in this repository is released under the Apache License 2.0. See [`LICENSE`](LICENSE).
 
 ## Contact
 
