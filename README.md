@@ -101,9 +101,7 @@ Supplementary Tables 1 and 2 are compiled from counts the script prints to the c
 
 ## Citation
 
-If you use this code, please cite the paper above. <!-- TODO: add journal, year and DOI on publication -->
-
-Code archive DOI: <!-- TODO: Zenodo DOI -->
+If you use this code, please cite the paper above, which will be live on bioRxiv shortly. <!-- TODO: add journal, year and DOI on publication -->
 
 ## Licence
 
